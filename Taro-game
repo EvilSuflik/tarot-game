@@ -1,0 +1,71 @@
+function playSound(type) {
+      if (type === 'click') {
+        document.getElementById('clickSound').play();
+      } else if (type === 'flip') {
+        document.getElementById('flipSound').play();
+      }
+    }
+
+    function startGame() {
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('question1').style.display = 'flex';
+    }
+
+    function showRules() {
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('rules').style.display = 'flex';
+    }
+
+    function closeRules() {
+      document.getElementById('rules').style.display = 'none';
+      document.getElementById('menu').style.display = 'flex';
+    }
+
+    function nextQuestion(current) {
+      document.getElementById(question${current}).style.display = 'none';
+      document.getElementById(question${current + 1}).style.display = 'flex';
+    }
+
+    function showCards() {
+      document.getElementById('question3').style.display = 'none';
+      document.getElementById('cardStage').style.display = 'flex';
+      generateCards();
+    }
+
+    function generateCards() {
+      const deck = document.getElementById('cardDeck');
+      deck.innerHTML = '';
+      selectedCards = [];
+      const shuffled = [...tarotCards].sort(() => 0.5 - Math.random());
+
+      shuffled.forEach((cardData, i) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-back"></div>
+            <div class="card-front" style="background-image:url('${cardData.img}')"></div>
+          </div>
+        `;
+        card.onclick = () => {
+          if (selectedCards.length >= 3 || card.classList.contains('flipped')) return;
+          card.classList.add('flipped');
+          playSound('flip');
+          selectedCards.push(cardData);
+          if (selectedCards.length === 3) {
+            setTimeout(() => {
+              const result = selectedCards.map((c, i) =>
+                <strong>${['Прошлое', 'Настоящее', 'Будущее'][i]}:</strong> ${c.name} — ${c.description}
+              ).join('<br><br>');
+              document.getElementById('readingResult').innerHTML = result;
+            }, 700);
+          }
+        };
+        deck.appendChild(card);
+      });
+
+      playSound('click');
+    }
+  </script>
+</body>
+</html>
